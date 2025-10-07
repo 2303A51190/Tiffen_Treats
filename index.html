@@ -1,0 +1,211 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tiffin Treats - Home Style Meals</title>
+<style>
+* {margin:0;padding:0;box-sizing:border-box;}
+body {font-family:'Poppins',sans-serif;background:linear-gradient(120deg,#ffecd2,#fcb69f);color:#333;min-height:100vh;}
+.container {max-width:1200px;margin:auto;padding:20px;}
+header {background:rgba(255,255,255,0.95);border-radius:20px;padding:25px;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,0.1);margin-bottom:30px;}
+.logo {font-size:2.5em;color:#e67e22;font-weight:bold;}
+.tagline {color:#555;font-size:1.1em;margin-top:8px;}
+.section {background:rgba(255,255,255,0.95);border-radius:20px;padding:25px;margin-bottom:30px;box-shadow:0 8px 20px rgba(0,0,0,0.1);}
+.section-title {text-align:center;font-size:2em;color:#e67e22;margin-bottom:20px;}
+.category-buttons {display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:20px;}
+.category-btn {background:#e67e22;color:white;border:none;padding:10px 20px;border-radius:20px;font-weight:bold;cursor:pointer;transition:0.3s;}
+.category-btn:hover {background:#d35400;}
+.category-btn.active {background:#d35400;transform:scale(1.05);}
+.food-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;}
+.food-item {background:#fff;border-radius:15px;box-shadow:0 6px 20px rgba(0,0,0,0.1);overflow:hidden;transition:0.3s;}
+.food-item:hover {transform:translateY(-5px);}
+.food-item img {width:100%;height:180px;object-fit:cover;}
+.food-content {padding:15px;}
+.food-content h3 {color:#e67e22;margin-bottom:8px;}
+.food-content p {color:#666;font-size:0.9em;margin-bottom:10px;}
+.food-details {display:flex;justify-content:space-between;align-items:center;}
+.price {font-weight:bold;color:#d35400;}
+.time {font-size:0.85em;background:#e67e22;color:white;padding:4px 10px;border-radius:15px;}
+.add-btn {background:#e67e22;color:white;border:none;width:100%;padding:10px;border-radius:25px;margin-top:10px;cursor:pointer;font-weight:bold;}
+.add-btn:hover {background:#d35400;}
+.cart {position:sticky;top:20px;background:#fff;border-radius:20px;padding:20px;box-shadow:0 8px 20px rgba(0,0,0,0.1);}
+.cart-title{text-align:center;color:#e67e22;font-size:1.4em;margin-bottom:10px;}
+.cart-item{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding:10px 0;}
+.item-name{font-weight:bold;}
+.cart-total{text-align:center;font-weight:bold;color:#d35400;margin-top:10px;}
+.checkout-btn{background:#d35400;color:#fff;border:none;width:100%;padding:12px;border-radius:25px;margin-top:10px;font-weight:bold;cursor:pointer;}
+.checkout-btn:hover{background:#e67e22;}
+.empty-cart{text-align:center;color:#aaa;}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);justify-content:center;align-items:center;z-index:1000;}
+.modal-content{background:white;padding:25px;border-radius:15px;width:90%;max-width:400px;text-align:center;position:relative;}
+.close-btn{position:absolute;top:10px;right:15px;cursor:pointer;font-size:18px;}
+.payment-option{margin:10px 0;text-align:left;}
+.payment-option label{display:block;padding:8px;border:1px solid #ccc;border-radius:10px;cursor:pointer;}
+.payment-option label:hover{background:#fbe9e7;border-color:#e67e22;}
+#upiQr{display:none;text-align:center;margin-top:10px;}
+#upiQr img{width:150px;height:150px;}
+.pay-btn{background:#e67e22;color:#fff;border:none;padding:10px 20px;border-radius:20px;margin-top:10px;cursor:pointer;}
+#authSection{position:fixed;top:20px;right:20px;display:flex;gap:10px;z-index:1500;}
+#authSection button{border:none;border-radius:20px;padding:8px 15px;cursor:pointer;font-weight:bold;color:#fff;}
+#loginBtn{background:#e67e22;}
+#logoutBtn{background:#d35400;display:none;}
+#historyBtn{background:#16a085;display:none;}
+#notification{position:fixed;bottom:20px;right:20px;background:#333;color:#fff;padding:15px 25px;border-radius:10px;display:none;}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+  <div class="logo">🥘 Tiffin Treats</div>
+  <div class="tagline">Home-style Indian meals, delivered hot & fresh!</div>
+</header>
+
+<section class="section">
+  <h2 class="section-title">Our Menu</h2>
+  <div class="category-buttons">
+    <button class="category-btn active" onclick="filterCategory('all',event)">All</button>
+    <button class="category-btn" onclick="filterCategory('idli',event)">Idli</button>
+    <button class="category-btn" onclick="filterCategory('dosa',event)">Dosa</button>
+    <button class="category-btn" onclick="filterCategory('rice',event)">Rice Meals</button>
+    <button class="category-btn" onclick="filterCategory('snack',event)">Snacks</button>
+    <button class="category-btn" onclick="filterCategory('sweet',event)">Desserts</button>
+  </div>
+  <div class="food-grid" id="menuGrid"></div>
+</section>
+
+<div class="cart">
+  <h3 class="cart-title">🛍️ Your Cart</h3>
+  <div id="cartItems" class="empty-cart">Cart is empty</div>
+  <div id="cartTotal" class="cart-total" style="display:none;"></div>
+  <button class="checkout-btn" id="checkoutBtn" onclick="openPaymentModal()" style="display:none;">Proceed to Pay</button>
+</div>
+</div>
+
+<!-- Payment Modal -->
+<div class="modal" id="paymentModal">
+  <div class="modal-content">
+    <span class="close-btn" onclick="closeModal('paymentModal')">&times;</span>
+    <h3>Select Payment</h3>
+    <div class="payment-option"><label><input type="radio" name="payment" value="UPI"> 🔹 UPI</label></div>
+    <div id="upiQr"><p>Scan to pay</p><img src="https://tse2.mm.bing.net/th/id/OIP.rZ0Zj1zCdYfJbHbyZqk3lwHaHa?rs=1&pid=ImgDetMain" alt="QR"></div>
+    <div class="payment-option"><label><input type="radio" name="payment" value="Cash"> 💰 Cash on Delivery</label></div>
+    <button class="pay-btn" onclick="payNow()">Pay Now</button>
+  </div>
+</div>
+
+<!-- Login Modal -->
+<div class="modal" id="loginModal">
+  <div class="modal-content">
+    <span class="close-btn" onclick="closeModal('loginModal')">&times;</span>
+    <h3>Login</h3>
+    <input type="email" id="email" placeholder="Email" style="width:100%;padding:10px;margin-bottom:10px;">
+    <input type="password" id="password" placeholder="Password" style="width:100%;padding:10px;">
+    <button class="pay-btn" onclick="loginUser()">Login</button>
+  </div>
+</div>
+
+<div id="authSection">
+  <button id="loginBtn">Login</button>
+  <button id="historyBtn">History</button>
+  <button id="logoutBtn">Logout</button>
+</div>
+<div id="notification"></div>
+
+<script>
+const menu = [
+  {cat:'idli',name:'Soft Idli',desc:'4 pcs with coconut chutney & sambar',price:50,img:'https://media.istockphoto.com/id/1212345678/photo/idli-indian-steamed-rice-cakes.jpg?s=612x612&w=is&k=20&c=abcdef'},
+  {cat:'idli',name:'Rava Idli',desc:'2 pcs with chutney & sambar',price:60,img:'https://media.istockphoto.com/id/1189109939/photo/rava-idli.jpg?s=612x612&w=is&k=20&c=xyz123'},
+  {cat:'dosa',name:'Masala Dosa',desc:'Crispy dosa with potato masala',price:80,img:'https://images.unsplash.com/photo-1623866319652-ecf6825b1e70?auto=format&fit=crop&w=500&q=60'},
+  {cat:'dosa',name:'Paneer Dosa',desc:'Dosa filled with spicy paneer',price:100,img:'https://images.unsplash.com/photo-1617196038134-9c8c8a9d2453?auto=format&fit=crop&w=500&q=60'},
+  {cat:'rice',name:'Veg Meals',desc:'Rice, curry, sambar, rasam, curd',price:120,img:'https://images.unsplash.com/photo-1617196038205-511d1e5f6df7?auto=format&fit=crop&w=500&q=60'},
+  {cat:'rice',name:'Curd Rice',desc:'Cool & refreshing curd rice',price:70,img:'https://images.unsplash.com/photo-1617196038132-8c0e8f3b1f70?auto=format&fit=crop&w=500&q=60'},
+  {cat:'snack',name:'Vada Plate',desc:'2 Medu vadas with chutney',price:40,img:'https://images.unsplash.com/photo-1617196038145-2e2a1f3b6d7a?auto=format&fit=crop&w=500&q=60'},
+  {cat:'snack',name:'Upma',desc:'Soft and healthy rava upma',price:45,img:'https://images.unsplash.com/photo-1617196038187-7d5b1a3e5d6c?auto=format&fit=crop&w=500&q=60'},
+  {cat:'sweet',name:'Kesari Bath',desc:'Sweet semolina with ghee & nuts',price:50,img:'https://images.unsplash.com/photo-1617196038201-7f6e2e2a1f3b?auto=format&fit=crop&w=500&q=60'}
+];
+
+let cart = [], loggedIn=false, history=[];
+
+function renderMenu(list){
+  document.getElementById("menuGrid").innerHTML=list.map(item=>`
+  <div class="food-item">
+    <img src="${item.img}" alt="${item.name}">
+    <div class="food-content">
+      <h3>${item.name}</h3>
+      <p>${item.desc}</p>
+      <div class="food-details">
+        <span class="price">₹${item.price}</span>
+        <span class="time">15 min</span>
+      </div>
+      <button class="add-btn" onclick="addToCart('${item.name}',${item.price})">Add</button>
+    </div>
+  </div>`).join('');
+}
+renderMenu(menu);
+
+function filterCategory(cat,e){
+  document.querySelectorAll(".category-btn").forEach(b=>b.classList.remove("active"));
+  e.target.classList.add("active");
+  renderMenu(cat==='all'?menu:menu.filter(i=>i.cat===cat));
+}
+
+function addToCart(name,price){
+  let it=cart.find(i=>i.name===name);
+  if(it) it.qty++; else cart.push({name,price,qty:1});
+  updateCart();
+}
+
+function updateCart(){
+  const c=document.getElementById("cartItems"), t=document.getElementById("cartTotal"), btn=document.getElementById("checkoutBtn");
+  if(cart.length===0){c.innerHTML='<div class="empty-cart">Cart is empty</div>'; t.style.display=btn.style.display='none'; return;}
+  c.innerHTML=cart.map(i=>`<div class='cart-item'><span class='item-name'>${i.name} (x${i.qty})</span><span>₹${i.price*i.qty}</span></div>`).join('');
+  let total=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  t.textContent=`Total: ₹${total}`; t.style.display=btn.style.display='block';
+}
+
+function openPaymentModal(){ if(!loggedIn){ notify("⚠️ Login first!"); return; } openModal("paymentModal"); }
+function openModal(id){document.getElementById(id).style.display='flex';}
+function closeModal(id){document.getElementById(id).style.display='none';}
+
+document.querySelectorAll('input[name="payment"]').forEach(r=>r.addEventListener('change',e=>{
+  document.getElementById("upiQr").style.display=e.target.value==='UPI'?'block':'none';
+}));
+
+function payNow(){
+  const p=document.querySelector('input[name="payment"]:checked'); if(!p){ alert("Select payment!"); return; }
+  let total=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  history.push({id:history.length+1,items:[...cart],total:total,date:new Date().toLocaleString()});
+  cart=[]; updateCart(); closeModal('paymentModal'); notify(`✅ Paid via ${p.value}`);
+}
+
+function loginUser(){
+  let e=document.getElementById('email').value, p=document.getElementById('password').value;
+  if(e&&p){
+    loggedIn=true;
+    document.getElementById('loginBtn').style.display='none';
+    document.getElementById('logoutBtn').style.display='inline-block';
+    document.getElementById('historyBtn').style.display='inline-block';
+    closeModal('loginModal');
+    notify(`Welcome ${e}`);
+  } else alert("Enter valid credentials");
+}
+
+document.getElementById('loginBtn').onclick=()=>openModal('loginModal');
+document.getElementById('logoutBtn').onclick=()=>{
+  loggedIn=false;
+  document.getElementById('loginBtn').style.display='inline-block';
+  document.getElementById('logoutBtn').style.display='none';
+  document.getElementById('historyBtn').style.display='none';
+  notify("Logged out!");
+};
+
+function notify(msg){
+  let n=document.getElementById('notification');
+  n.textContent=msg;
+  n.style.display='block';
+  setTimeout(()=>n.style.display='none',3000);
+}
+</script>
+</body>
+</html>
